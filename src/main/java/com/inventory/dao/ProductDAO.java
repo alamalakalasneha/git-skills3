@@ -1,37 +1,69 @@
 package com.inventory.dao;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
+
 import com.inventory.entity.Product;
 import com.inventory.util.HibernateUtil;
+
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+import org.hibernate.query.Query;
+
+import java.util.List;
+
 public class ProductDAO {
+
+    // SAVE
     public void saveProduct(Product product) {
         Session session = HibernateUtil.getSessionFactory().openSession();
         Transaction tx = session.beginTransaction();
+
         session.save(product);
+
         tx.commit();
         session.close();
     }
-    public Product getProduct(int id) {
+
+    // HQL SELECT
+    public void getAllProducts() {
         Session session = HibernateUtil.getSessionFactory().openSession();
-        Product product = session.get(Product.class, id);
+
+        List<Product> list = session.createQuery("FROM Product", Product.class).list();
+
+        for (Product p : list) {
+            System.out.println(p);
+        }
+
         session.close();
-        return product;
     }
-    public void updateProduct(int id, double price, int quantity) {
+
+    // HQL UPDATE
+    public void updateProductPrice(Long id, Double newPrice) {
         Session session = HibernateUtil.getSessionFactory().openSession();
         Transaction tx = session.beginTransaction();
-        Product product = session.get(Product.class, id);
-        product.setPrice(price);
-        product.setQuantity(quantity);
-        session.update(product);
+
+        Query query = session.createQuery(
+                "UPDATE Product SET price = :price WHERE id = :id");
+
+        query.setParameter("price", newPrice);
+        query.setParameter("id", id);
+
+        query.executeUpdate();
+
         tx.commit();
         session.close();
     }
-    public void deleteProduct(int id) {
+
+    // HQL DELETE
+    public void deleteProductById(Long id) {
         Session session = HibernateUtil.getSessionFactory().openSession();
         Transaction tx = session.beginTransaction();
- Product product = session.get(Product.class, id);
-        session.delete(product);
+
+        Query query = session.createQuery(
+                "DELETE FROM Product WHERE id = :id");
+
+        query.setParameter("id", id);
+
+        query.executeUpdate();
+
         tx.commit();
         session.close();
     }
